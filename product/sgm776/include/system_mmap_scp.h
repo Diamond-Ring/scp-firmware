@@ -1,6 +1,6 @@
 /*
  * Arm SCP/MCP Software
- * Copyright (c) 2017-2021, Arm Limited and Contributors. All rights reserved.
+ * Copyright (c) 2017-2025, Arm Limited and Contributors. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -17,5 +17,11 @@
 
 #define SCP_ROM_SIZE  (64 * 1024)
 #define SCP_RAM_SIZE  (128 * 1024)
+
+#ifndef BUILD_WITH_TRUSTED_RAM_SIZE
+#    define TRUSTED_RAM_SIZE (256 * 1024)
+#else
+#    define TRUSTED_RAM_SIZE (BUILD_WITH_TRUSTED_RAM_SIZE * 1024)
+#endif
 
 #endif /* SYSTEM_MMAP_SCP_H */

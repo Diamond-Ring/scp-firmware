@@ -1,6 +1,6 @@
 /*
  * Arm SCP/MCP Software
- * Copyright (c) 2017-2021, Arm Limited and Contributors. All rights reserved.
+ * Copyright (c) 2017-2025, Arm Limited and Contributors. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -16,7 +16,7 @@
 
 static const struct mod_bootloader_config bootloader_module_config = {
     .source_base = TRUSTED_RAM_BASE,
-    .source_size = 256 * 1024,
+    .source_size = TRUSTED_RAM_SIZE,
     .destination_base = SCP_RAM_BASE,
     .destination_size = SCP_RAM_SIZE,
     .sds_struct_id = SGM775_SDS_BOOTLOADER,
