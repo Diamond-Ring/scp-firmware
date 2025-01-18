@@ -1,6 +1,6 @@
 #
 # Arm SCP/MCP Software
-# Copyright (c) 2021-2024, Arm Limited and Contributors. All rights reserved.
+# Copyright (c) 2021-2025, Arm Limited and Contributors. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -145,6 +145,10 @@ endif()
 
 if(SCP_ENABLE_AE_EXTENSION)
     target_compile_definitions(framework PUBLIC "BUILD_HAS_AE_EXTENSION")
+endif()
+
+if(SCP_SET_TRUSTED_RAM_SIZE)
+    target_compile_definitions(framework PUBLIC "BUILD_WITH_TRUSTED_RAM_SIZE=${SCP_SET_TRUSTED_RAM_SIZE}")
 endif()
 
 #
