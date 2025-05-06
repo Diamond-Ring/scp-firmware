@@ -63,6 +63,7 @@ DEFAULT_DEBUGGER := n
 DEFAULT_ENABLE_COVERAGE := n
 DEFAULT_TOOLCHAIN := GNU
 DEFAULT_LLVM_VERSION := 19
+DEFAULT_ATFE_VERSION := 21
 DEFAULT_BUILD_SYSTEM := Ninja
 export CMSIS_DIR := $(TOP_DIR)/contrib/cmsis/git/CMSIS/Core
 DEFAULT_LOG_LEVEL_debug := INFO
@@ -93,12 +94,16 @@ endif
 
 # Toolchain
 TOOLCHAIN ?= $(DEFAULT_TOOLCHAIN)
-ifneq ($(filter-out GNU ArmClang Clang, $(TOOLCHAIN)),)
+ifneq ($(filter-out GNU ArmClang Clang ATfE, $(TOOLCHAIN)),)
     $(error "Invalid TOOLCHAIN parameter. Aborting...")
 endif
 
 # LLVM version
-LLVM_VERSION ?= $(DEFAULT_LLVM_VERSION)
+ifeq ($(filter-out ATfE, $(TOOLCHAIN)),)
+    LLVM_VERSION ?= $(DEFAULT_ATFE_VERSION)
+else
+    LLVM_VERSION ?= $(DEFAULT_LLVM_VERSION)
+endif
 
 # Log level
 LOG_LEVEL ?= $(DEFAULT_LOG_LEVEL_${MODE})
@@ -207,6 +212,10 @@ ifeq ($(filter-out Clang, $(TOOLCHAIN)),)
     CMAKE_COMMAND_OPTION += -DSCP_LLVM_VERSION="$(LLVM_VERSION)"
 endif
 
+ifeq ($(filter-out ATfE, $(TOOLCHAIN)),)
+    CMAKE_COMMAND_OPTION += -DSCP_LLVM_VERSION="$(LLVM_VERSION)"
+endif
+
 ifdef PLATFORM_VARIANT
     CMAKE_COMMAND_OPTION += -DSCP_PLATFORM_VARIANT="$(PLATFORM_VARIANT)"
 endif
@@ -303,7 +312,7 @@ help:
 	@echo "        Specify CMake to generate GNU Make or Ninja build system."
 	@echo ""
 	@echo "    TOOLCHAIN"
-	@echo "        Value: <GNU|ArmClang|Clang>"
+	@echo "        Value: <GNU|ArmClang|Clang|ATfE>"
 	@echo "        Default: $(DEFAULT_TOOLCHAIN)"
 	@echo "        Specify Toolchain to build the firmware."
 	@echo ""
@@ -315,6 +324,11 @@ help:
 	@echo "        Value: <LLVM version>"
 	@echo "        Default: $(DEFAULT_LLVM_VERSION)"
 	@echo "        Specify LLVM compiler version."
+	@echo ""
+	@echo "    ATFE_VERSION"
+	@echo "        Value: <ATFE version>"
+	@echo "        Default: $(DEFAULT_ATFE_VERSION)"
+	@echo "        Specify ATFE compiler version."
 	@echo ""
 	@echo "    PRODUCT_PATH"
 	@echo "        Value: <Path to external product directory>"

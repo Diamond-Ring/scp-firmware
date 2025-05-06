@@ -1,6 +1,6 @@
 #
 # Arm SCP/MCP Software
-# Copyright (c) 2021-2024, Arm Limited and Contributors. All rights reserved.
+# Copyright (c) 2021-2025, Arm Limited and Contributors. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -53,7 +53,17 @@ if(SCP_ENABLE_NEWLIB_NANO)
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
         target_link_options(arch-arm-m PUBLIC "--specs=nano.specs")
     elseif(CMAKE_C_COMPILER_ID STREQUAL "Clang")
-        target_link_libraries(arch-arm-m PUBLIC c_nano)
+        execute_process(
+            COMMAND ${CMAKE_C_COMPILER} --version
+            OUTPUT_VARIABLE COMPILER_VERSION_INFO
+            OUTPUT_STRIP_TRAILING_WHITESPACE
+        )
+
+        if(COMPILER_VERSION_INFO MATCHES "Arm Toolchain")
+            target_link_libraries(arch-arm-m PUBLIC c)
+        else()
+            target_link_libraries(arch-arm-m PUBLIC c_nano)
+        endif()
     endif()
 else()
     if(CMAKE_C_COMPILER_ID STREQUAL "GNU")
