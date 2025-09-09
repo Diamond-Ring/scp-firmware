@@ -1,6 +1,6 @@
 /*
  * Arm SCP/MCP Software
- * Copyright (c) 2024, Arm Limited and Contributors. All rights reserved.
+ * Copyright (c) 2024-2025, Arm Limited and Contributors. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -27,6 +27,7 @@
 #define GICR_IIDR_IMPLEMENTER_ID FWK_GEN_MASK(11, 0)
 #define GICR_IIDR_GIC600         0x0200043Bu
 #define GICR_IIDR_GIC600AE       0x0300043Bu
+#define GICR_IIDR_GIC700         0x0400043Bu
 #define GICR_IIDR_GIC720AE       0x0700043Bu
 
 #define GICR_WAKER_PROCESSOR_SLEEP FWK_BIT(1)
@@ -58,11 +59,14 @@
 
 #define ICC_PMR_MAX 0xFFu
 
+#define MPDIR_AFFINITY_MASK 0xFF00FFFFFFull
+
 #define INTERRUPT_ID_PPI_LIMIT 32u
 #define INTERRUPT_ID_LIMIT     1020u
 
 void write_icc_sre(uint64_t value);
 void write_igrpen0_el1(uint64_t value);
 void write_icc_pmr(uint64_t value);
+uint64_t read_mpidr_el1(void);
 
 #endif /* INTERNAL_GICX00_REG_H */
