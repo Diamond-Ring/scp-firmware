@@ -15,6 +15,7 @@ ARG CMAKE_VERSION="3.25.2"
 ARG LLVM_VERSION="19.1.5"
 ARG CPPCHECK_VERSION="2.8"
 ARG DOXYGEN_VERSION="1.13.2"
+ARG ATFE_VERSION="21.1.0"
 
 ENV DEBIAN_FRONTEND=noninteractive
 
@@ -100,6 +101,12 @@ COPY docker/installer-scripts/install-doxygen.sh /tmp
 RUN bash /tmp/install-doxygen.sh /opt/doxygen "${DOXYGEN_VERSION}"
 
 
+# Install ATfE compiler and nanolib overlay
+FROM common AS atfe
+COPY docker/installer-scripts/install-atfe.sh /tmp
+RUN bash /tmp/install-atfe.sh /opt/atfe ${ATFE_VERSION}
+
+
 FROM llvm AS ci
 ENV ARMLMD_LICENSE_FILE=
 ENV LM_LICENSE_FILE=
@@ -112,11 +119,16 @@ COPY --from=aarch64-none-elf /opt/aarch64-none-elf /opt/aarch64-none-elf
 COPY --from=cmake /opt/cmake /opt/cmake
 COPY --from=cppcheck /opt/cppcheck /opt/cppcheck
 COPY --from=doxygen /opt/doxygen/source/build/bin/ /opt/doxygen/bin
+COPY --from=atfe /opt/atfe /opt/atfe
 ENV PATH="${PATH}:/opt/arm-none-eabi/bin"
 ENV PATH="${PATH}:/opt/aarch64-none-elf/bin"
 ENV PATH="${PATH}:/opt/cmake/bin"
 ENV PATH="${PATH}:/opt/cppcheck/bin"
 ENV PATH="${PATH}:/opt/doxygen/bin"
+
+RUN MAJOR=${ATFE_VERSION%%.*} && \
+    ln -sf /opt/atfe/bin/clang /usr/bin/atfe-clang-${MAJOR} && \
+    ln -sf /opt/atfe/bin/llvm-objcopy /usr/bin/atfe-llvm-objcopy-${MAJOR}
 
 ENV DEBIAN_FRONTEND=noninteractive
 
