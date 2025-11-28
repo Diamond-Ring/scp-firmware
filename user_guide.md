@@ -32,13 +32,14 @@ Additionally, the firmware may be built using one of three compilers:
 - [GNU Arm Embedded Toolchain] (*10.3-2021.10* or later)
 - [Arm Compiler 6] (*6.20* or later)
 - [LLVM Toolchain] (*19.1.5*)
+- [ATfE Toolchain] (*21.1.0*)
 
 [GNU Arm Embedded Toolchain]:
 https://developer.arm.com/open-source/gnu-toolchain/gnu-rm
 [Arm Compiler 6]:
 https://developer.arm.com/tools-and-software/embedded/arm-compiler/downloads/version-6
 [LLVM Toolchain]: https://releases.llvm.org/download.html
-
+[ATfE Toolchain]: https://github.com/arm/arm-toolchain/releases
 
 If building using the LLVM toolchain, the [GNU Arm Embedded Toolchain] is also
 required for the Arm standard library and headers that ship with it. When
@@ -46,6 +47,11 @@ building for a ARMv7 target the respective Arm [Compiler-RT builtins] are
 also required.
 
 [Compiler-RT builtins]: https://compiler-rt.llvm.org/
+
+If building using the ATfE toolchain, the [ATfE Newlib Nano Overlay] matching
+the toolchain version is also required.
+
+[ATfE Newlib Nano Overlay]: https://github.com/arm/arm-toolchain/releases
 
 The following tools are recommended but not required:
 

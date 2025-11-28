@@ -127,6 +127,7 @@ class Product:
         Parameter('GNU'),
         Parameter('ArmClang'),
         Parameter('Clang', ('-DSCP_LLVM_SYSROOT_CC=arm-none-eabi-gcc',)),
+        Parameter('ATfE'),
         ])
     build_types: List[Parameter] = field(default_factory=lambda: [
         Parameter('debug'),
