@@ -122,21 +122,21 @@ static void fwk_module_init_element_ctx(
 }
 
 static void fwk_module_init_element_ctxs(
-    struct fwk_module_context *ctx,
+    struct fwk_module_context *mod_ctx,
     const struct fwk_element *elements,
     size_t notification_count)
 {
-    ctx->element_count = fwk_module_count_elements(elements);
+    mod_ctx->element_count = fwk_module_count_elements(elements);
 
-    ctx->element_ctx_table =
-        fwk_mm_calloc(ctx->element_count, sizeof(ctx->element_ctx_table[0]));
-    if (ctx->element_ctx_table == NULL) {
+    mod_ctx->element_ctx_table = fwk_mm_calloc(
+        mod_ctx->element_count, sizeof(mod_ctx->element_ctx_table[0]));
+    if (mod_ctx->element_ctx_table == NULL) {
         fwk_trap();
     }
 
-    for (size_t i = 0; i < ctx->element_count; i++) {
+    for (size_t i = 0; i < mod_ctx->element_count; i++) {
         fwk_module_init_element_ctx(
-            &ctx->element_ctx_table[i], &elements[i], notification_count);
+            &mod_ctx->element_ctx_table[i], &elements[i], notification_count);
     }
 }
 
@@ -147,24 +147,25 @@ void fwk_module_init(void)
      * enum fwk_module_idx
      */
     for (uint32_t i = 0U; i < (uint32_t)FWK_MODULE_IDX_COUNT; i++) {
-        struct fwk_module_context *ctx = &fwk_module_ctx.module_ctx_table[i];
+        struct fwk_module_context *mod_ctx =
+            &fwk_module_ctx.module_ctx_table[i];
 
         fwk_id_t id = FWK_ID_MODULE(i);
 
         const struct fwk_module *desc = module_table[i];
         const struct fwk_module_config *config = module_config_table[i];
 
-        *ctx = (struct fwk_module_context){
+        *mod_ctx = (struct fwk_module_context){
             .id = id,
 
             .desc = desc,
             .config = config,
         };
 
-        fwk_assert(ctx->desc != NULL);
-        fwk_assert(ctx->config != NULL);
+        fwk_assert(mod_ctx->desc != NULL);
+        fwk_assert(mod_ctx->config != NULL);
 
-        fwk_list_init(&ctx->delayed_response_list);
+        fwk_list_init(&mod_ctx->delayed_response_list);
 
         if (config->elements.type == FWK_MODULE_ELEMENTS_TYPE_STATIC) {
             size_t notification_count = 0;
@@ -174,32 +175,33 @@ void fwk_module_init(void)
 #endif
 
             fwk_module_init_element_ctxs(
-                ctx, config->elements.table, notification_count);
+                mod_ctx, config->elements.table, notification_count);
         }
 
 #ifdef BUILD_HAS_NOTIFICATION
         if (desc->notification_count > 0) {
             fwk_module_init_subscriptions(
-                &ctx->subscription_dlist_table, desc->notification_count);
+                &mod_ctx->subscription_dlist_table, desc->notification_count);
         }
 #endif
     }
 }
 
-static void fwk_module_init_elements(struct fwk_module_context *ctx)
+static void fwk_module_init_elements(struct fwk_module_context *mod_ctx)
 {
     int status;
 
-    const struct fwk_module *desc = ctx->desc;
+    const struct fwk_module *desc = mod_ctx->desc;
 
     if (desc->element_init == NULL) {
         fwk_trap();
     }
 
-    for (size_t i = 0; i < ctx->element_count; i++) {
-        fwk_id_t element_id = fwk_id_build_element_id(ctx->id, (unsigned int)i);
+    for (size_t i = 0; i < mod_ctx->element_count; i++) {
+        fwk_id_t element_id =
+            fwk_id_build_element_id(mod_ctx->id, (unsigned int)i);
 
-        const struct fwk_element *element = ctx->element_ctx_table[i].desc;
+        const struct fwk_element *element = mod_ctx->element_ctx_table[i].desc;
 
         fwk_module_ctx.bind_id = element_id;
 
@@ -214,16 +216,16 @@ static void fwk_module_init_elements(struct fwk_module_context *ctx)
             fwk_trap();
         }
 
-        ctx->element_ctx_table[i].state = FWK_MODULE_STATE_INITIALIZED;
+        mod_ctx->element_ctx_table[i].state = FWK_MODULE_STATE_INITIALIZED;
     }
 }
 
-static void fwk_module_init_module(struct fwk_module_context *ctx)
+static void fwk_module_init_module(struct fwk_module_context *mod_ctx)
 {
     int status;
 
-    const struct fwk_module *desc = ctx->desc;
-    const struct fwk_module_config *config = ctx->config;
+    const struct fwk_module *desc = mod_ctx->desc;
+    const struct fwk_module_config *config = mod_ctx->config;
 
     if (desc->type >= FWK_MODULE_TYPE_COUNT) {
         fwk_trap();
@@ -246,7 +248,7 @@ static void fwk_module_init_module(struct fwk_module_context *ctx)
             fwk_trap();
         }
 
-        elements = config->elements.generator(ctx->id);
+        elements = config->elements.generator(mod_ctx->id);
         if (elements == NULL) {
             fwk_trap();
         }
@@ -255,26 +257,26 @@ static void fwk_module_init_module(struct fwk_module_context *ctx)
         notification_count = desc->notification_count;
 #endif
 
-        fwk_module_init_element_ctxs(ctx, elements, notification_count);
+        fwk_module_init_element_ctxs(mod_ctx, elements, notification_count);
     }
 
-    status = desc->init(ctx->id, ctx->element_count, config->data);
+    status = desc->init(mod_ctx->id, mod_ctx->element_count, config->data);
     if (status != FWK_SUCCESS) {
         fwk_trap();
     }
 
-    if (ctx->element_count > 0) {
-        fwk_module_init_elements(ctx);
+    if (mod_ctx->element_count > 0) {
+        fwk_module_init_elements(mod_ctx);
     }
 
     if (desc->post_init != NULL) {
-        status = desc->post_init(ctx->id);
+        status = desc->post_init(mod_ctx->id);
         if (status != FWK_SUCCESS) {
             fwk_trap();
         }
     }
 
-    ctx->state = FWK_MODULE_STATE_INITIALIZED;
+    mod_ctx->state = FWK_MODULE_STATE_INITIALIZED;
 }
 
 static void fwk_module_init_modules(void)
@@ -285,27 +287,26 @@ static void fwk_module_init_modules(void)
 }
 
 static int fwk_module_bind_elements(
-    struct fwk_module_context *fwk_mod_ctx,
+    struct fwk_module_context *mod_ctx,
     unsigned int round)
 {
     int status;
     const struct fwk_module *module;
     unsigned int element_idx;
 
-    module = fwk_mod_ctx->desc;
+    module = mod_ctx->desc;
 
-    for (element_idx = 0; element_idx < fwk_mod_ctx->element_count;
-         element_idx++) {
+    for (element_idx = 0; element_idx < mod_ctx->element_count; element_idx++) {
         fwk_module_ctx.bind_id =
-            fwk_id_build_element_id(fwk_mod_ctx->id, element_idx);
+            fwk_id_build_element_id(mod_ctx->id, element_idx);
         status = module->bind(fwk_module_ctx.bind_id, round);
         if (!fwk_expect(status == FWK_SUCCESS)) {
-            FWK_MODULE_LOG_CRIT_ID(fwk_mod_ctx->id, status);
+            FWK_MODULE_LOG_CRIT_ID(mod_ctx->id, status);
             return status;
         }
 
         if (round == FWK_MODULE_BIND_ROUND_MAX) {
-            fwk_mod_ctx->element_ctx_table[element_idx].state =
+            mod_ctx->element_ctx_table[element_idx].state =
                 FWK_MODULE_STATE_BOUND;
         }
     }
@@ -314,41 +315,41 @@ static int fwk_module_bind_elements(
 }
 
 static int fwk_module_bind_module(
-    struct fwk_module_context *fwk_mod_ctx,
+    struct fwk_module_context *mod_ctx,
     unsigned int round)
 {
     int status;
     const struct fwk_module *module;
 
-    module = fwk_mod_ctx->desc;
+    module = mod_ctx->desc;
     if (module->bind == NULL) {
-        fwk_mod_ctx->state = FWK_MODULE_STATE_BOUND;
+        mod_ctx->state = FWK_MODULE_STATE_BOUND;
         return FWK_SUCCESS;
     }
 
-    fwk_module_ctx.bind_id = fwk_mod_ctx->id;
-    status = module->bind(fwk_mod_ctx->id, round);
+    fwk_module_ctx.bind_id = mod_ctx->id;
+    status = module->bind(mod_ctx->id, round);
     if (!fwk_expect(status == FWK_SUCCESS)) {
-        FWK_MODULE_LOG_CRIT_ID(fwk_mod_ctx->id, status);
+        FWK_MODULE_LOG_CRIT_ID(mod_ctx->id, status);
         return status;
     }
 
     if (round == FWK_MODULE_BIND_ROUND_MAX) {
-        fwk_mod_ctx->state = FWK_MODULE_STATE_BOUND;
+        mod_ctx->state = FWK_MODULE_STATE_BOUND;
     }
 
-    return fwk_module_bind_elements(fwk_mod_ctx, round);
+    return fwk_module_bind_elements(mod_ctx, round);
 }
 
 static int fwk_module_bind_modules(unsigned int round)
 {
     int status;
     unsigned int module_idx;
-    struct fwk_module_context *fwk_mod_ctx;
+    struct fwk_module_context *mod_ctx;
 
     for (module_idx = 0; module_idx < FWK_MODULE_IDX_COUNT; module_idx++) {
-        fwk_mod_ctx = &fwk_module_ctx.module_ctx_table[module_idx];
-        status = fwk_module_bind_module(fwk_mod_ctx, round);
+        mod_ctx = &fwk_module_ctx.module_ctx_table[module_idx];
+        status = fwk_module_bind_module(mod_ctx, round);
         if (status != FWK_SUCCESS) {
             return status;
         }
@@ -357,60 +358,59 @@ static int fwk_module_bind_modules(unsigned int round)
     return FWK_SUCCESS;
 }
 
-static int fwk_module_start_elements(struct fwk_module_context *fwk_mod_ctx)
+static int fwk_module_start_elements(struct fwk_module_context *mod_ctx)
 {
     int status;
     const struct fwk_module *module;
     unsigned int element_idx;
 
-    module = fwk_mod_ctx->desc;
-    for (element_idx = 0; element_idx < fwk_mod_ctx->element_count;
-         element_idx++) {
+    module = mod_ctx->desc;
+    for (element_idx = 0; element_idx < mod_ctx->element_count; element_idx++) {
         if (module->start != NULL) {
             status = module->start(
-                fwk_id_build_element_id(fwk_mod_ctx->id, element_idx));
+                fwk_id_build_element_id(mod_ctx->id, element_idx));
             if (!fwk_expect(status == FWK_SUCCESS)) {
-                FWK_MODULE_LOG_CRIT_ID(fwk_mod_ctx->id, status);
+                FWK_MODULE_LOG_CRIT_ID(mod_ctx->id, status);
                 return status;
             }
         }
 
-        fwk_mod_ctx->element_ctx_table[element_idx].state =
+        mod_ctx->element_ctx_table[element_idx].state =
             FWK_MODULE_STATE_STARTED;
     }
 
     return FWK_SUCCESS;
 }
 
-static int fwk_module_start_module(struct fwk_module_context *fwk_mod_ctx)
+static int fwk_module_start_module(struct fwk_module_context *mod_ctx)
 {
     int status;
     const struct fwk_module *module;
 
-    module = fwk_mod_ctx->desc;
+    module = mod_ctx->desc;
 
     if (module->start != NULL) {
-        status = module->start(fwk_mod_ctx->id);
+        status = module->start(mod_ctx->id);
         if (!fwk_expect(status == FWK_SUCCESS)) {
-            FWK_MODULE_LOG_CRIT_ID(fwk_mod_ctx->id, status);
+            FWK_MODULE_LOG_CRIT_ID(mod_ctx->id, status);
             return status;
         }
     }
 
-    fwk_mod_ctx->state = FWK_MODULE_STATE_STARTED;
+    mod_ctx->state = FWK_MODULE_STATE_STARTED;
 
-    return fwk_module_start_elements(fwk_mod_ctx);
+    return fwk_module_start_elements(mod_ctx);
 }
 
 static int start_modules(void)
 {
     int status;
     unsigned int module_idx;
-    struct fwk_module_context *fwk_mod_ctx;
+    struct fwk_module_context *mod_ctx;
 
     for (module_idx = 0; module_idx < FWK_MODULE_IDX_COUNT; module_idx++) {
-        fwk_mod_ctx = &fwk_module_ctx.module_ctx_table[module_idx];
-        status = fwk_module_start_module(fwk_mod_ctx);
+        mod_ctx = &fwk_module_ctx.module_ctx_table[module_idx];
+        status = fwk_module_start_module(mod_ctx);
         if (status != FWK_SUCCESS) {
             return status;
         }
@@ -461,61 +461,60 @@ int fwk_module_start(void)
     return FWK_SUCCESS;
 }
 
-static int fwk_module_stop_elements(struct fwk_module_context *fwk_mod_ctx)
+static int fwk_module_stop_elements(struct fwk_module_context *mod_ctx)
 {
     int status;
     const struct fwk_module *module;
     unsigned int element_idx;
 
-    module = fwk_mod_ctx->desc;
+    module = mod_ctx->desc;
 
-    for (element_idx = 0; element_idx < fwk_mod_ctx->element_count;
-         element_idx++) {
+    for (element_idx = 0; element_idx < mod_ctx->element_count; element_idx++) {
         if (module->stop != NULL) {
-            status = module->stop(
-                fwk_id_build_element_id(fwk_mod_ctx->id, element_idx));
+            status =
+                module->stop(fwk_id_build_element_id(mod_ctx->id, element_idx));
             if (!fwk_expect(status == FWK_SUCCESS)) {
-                FWK_MODULE_LOG_CRIT_ID(fwk_mod_ctx->id, status);
+                FWK_MODULE_LOG_CRIT_ID(mod_ctx->id, status);
                 return status;
             }
         }
 
-        fwk_mod_ctx->element_ctx_table[element_idx].state =
+        mod_ctx->element_ctx_table[element_idx].state =
             FWK_MODULE_STATE_SUSPENDED;
     }
 
     return FWK_SUCCESS;
 }
 
-static int fwk_module_stop_module(struct fwk_module_context *fwk_mod_ctx)
+static int fwk_module_stop_module(struct fwk_module_context *mod_ctx)
 {
     int status;
     const struct fwk_module *module;
 
-    module = fwk_mod_ctx->desc;
+    module = mod_ctx->desc;
 
     if (module->stop != NULL) {
-        status = module->stop(fwk_mod_ctx->id);
+        status = module->stop(mod_ctx->id);
         if (!fwk_expect(status == FWK_SUCCESS)) {
-            FWK_MODULE_LOG_CRIT_ID(fwk_mod_ctx->id, status);
+            FWK_MODULE_LOG_CRIT_ID(mod_ctx->id, status);
             return status;
         }
     }
 
-    fwk_mod_ctx->state = FWK_MODULE_STATE_SUSPENDED;
+    mod_ctx->state = FWK_MODULE_STATE_SUSPENDED;
 
-    return fwk_module_stop_elements(fwk_mod_ctx);
+    return fwk_module_stop_elements(mod_ctx);
 }
 
 static int stop_modules(void)
 {
     int status;
     unsigned int module_idx;
-    struct fwk_module_context *fwk_mod_ctx;
+    struct fwk_module_context *mod_ctx;
 
     for (module_idx = 0; module_idx < FWK_MODULE_IDX_COUNT; module_idx++) {
-        fwk_mod_ctx = &fwk_module_ctx.module_ctx_table[module_idx];
-        status = fwk_module_stop_module(fwk_mod_ctx);
+        mod_ctx = &fwk_module_ctx.module_ctx_table[module_idx];
+        status = fwk_module_stop_module(mod_ctx);
         if (status != FWK_SUCCESS) {
             return status;
         }
@@ -549,9 +548,9 @@ struct fwk_module_context *fwk_module_get_ctx(fwk_id_t id)
 
 struct fwk_element_ctx *fwk_module_get_element_ctx(fwk_id_t element_id)
 {
-    struct fwk_module_context *fwk_mod_ctx = fwk_module_get_ctx(element_id);
+    struct fwk_module_context *mod_ctx = fwk_module_get_ctx(element_id);
 
-    return &fwk_mod_ctx->element_ctx_table[element_id.element.element_idx];
+    return &mod_ctx->element_ctx_table[element_id.element.element_idx];
 }
 
 int fwk_module_get_state(fwk_id_t id, enum fwk_module_state *state)
@@ -613,7 +612,7 @@ bool fwk_module_is_valid_element_id(fwk_id_t id)
 bool fwk_module_is_valid_sub_element_id(fwk_id_t id)
 {
     unsigned int module_idx;
-    struct fwk_module_context *fwk_mod_ctx;
+    struct fwk_module_context *mod_ctx;
     unsigned int element_idx;
 
     if (!fwk_id_is_type(id, FWK_ID_TYPE_SUB_ELEMENT)) {
@@ -624,16 +623,16 @@ bool fwk_module_is_valid_sub_element_id(fwk_id_t id)
     if (module_idx >= FWK_MODULE_IDX_COUNT) {
         return false;
     }
-    fwk_mod_ctx = &fwk_module_ctx.module_ctx_table[module_idx];
+    mod_ctx = &fwk_module_ctx.module_ctx_table[module_idx];
 
     element_idx = fwk_id_get_element_idx(id);
-    if (element_idx >= fwk_mod_ctx->element_count) {
+    if (element_idx >= mod_ctx->element_count) {
         return false;
     }
 
     return (
         fwk_id_get_sub_element_idx(id) <
-        fwk_mod_ctx->element_ctx_table[element_idx].sub_element_count);
+        mod_ctx->element_ctx_table[element_idx].sub_element_count);
 }
 
 bool fwk_module_is_valid_entity_id(fwk_id_t id)
@@ -788,7 +787,7 @@ const void *fwk_module_get_data(fwk_id_t id)
 int fwk_module_bind(fwk_id_t target_id, fwk_id_t api_id, const void *api)
 {
     int status = FWK_E_PARAM;
-    struct fwk_module_context *fwk_mod_ctx;
+    struct fwk_module_context *mod_ctx;
 
     if (!fwk_module_is_valid_entity_id(target_id)) {
         goto error;
@@ -806,19 +805,19 @@ int fwk_module_bind(fwk_id_t target_id, fwk_id_t api_id, const void *api)
         goto error;
     }
 
-    fwk_mod_ctx = fwk_module_get_ctx(target_id);
+    mod_ctx = fwk_module_get_ctx(target_id);
 
     if (((fwk_module_ctx.stage != MODULE_STAGE_INITIALIZE) ||
-         (fwk_mod_ctx->state != FWK_MODULE_STATE_INITIALIZED)) &&
+         (mod_ctx->state != FWK_MODULE_STATE_INITIALIZED)) &&
         (fwk_module_ctx.stage != MODULE_STAGE_BIND)) {
         status = FWK_E_STATE;
         goto error;
     }
 
-    status = fwk_mod_ctx->desc->process_bind_request(
+    status = mod_ctx->desc->process_bind_request(
         fwk_module_ctx.bind_id, target_id, api_id, (const void **)api);
     if (!fwk_expect(status == FWK_SUCCESS)) {
-        FWK_MODULE_LOG_CRIT_ID(fwk_mod_ctx->id, status);
+        FWK_MODULE_LOG_CRIT_ID(mod_ctx->id, status);
         return status;
     }
 
