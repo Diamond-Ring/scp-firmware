@@ -101,22 +101,22 @@ static void fwk_module_init_subscriptions(struct fwk_dlist **list, size_t count)
 #endif
 
 static void fwk_module_init_element_ctx(
-    struct fwk_element_ctx *ctx,
+    struct fwk_element_ctx *elmt_ctx,
     const struct fwk_element *element,
     size_t notification_count)
 {
-    *ctx = (struct fwk_element_ctx){
+    *elmt_ctx = (struct fwk_element_ctx){
         .state = FWK_MODULE_STATE_UNINITIALIZED,
         .desc = element,
         .sub_element_count = element->sub_element_count,
     };
 
-    fwk_list_init(&ctx->delayed_response_list);
+    fwk_list_init(&elmt_ctx->delayed_response_list);
 
 #ifdef BUILD_HAS_NOTIFICATION
     if (notification_count > 0) {
         fwk_module_init_subscriptions(
-            &ctx->subscription_dlist_table, notification_count);
+            &elmt_ctx->subscription_dlist_table, notification_count);
     }
 #endif
 }
