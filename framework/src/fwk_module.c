@@ -262,6 +262,7 @@ static void fwk_module_init_module(struct fwk_module_context *mod_ctx)
 
     status = desc->init(mod_ctx->id, mod_ctx->element_count, config->data);
     if (status != FWK_SUCCESS) {
+        FWK_MODULE_LOG_CRIT_ID(mod_ctx->id, status);
         fwk_trap();
     }
 
