@@ -838,7 +838,7 @@ doc/code_rules.md.
     - scmi_perf: clean up scmi_perf_notify_limits_updated()
     - scmi_pd: Add power domain set state sync request handling
     - scmi_sensor/sensor: Multi axis support
-`   - scmi_sensor/sensor: add timestamp support
+    - scmi_sensor/sensor: add timestamp support
     - scmi_sensor/sensor: Extended Attributes Support
     - perf_plugins_handler: Allow multiple plugins
     - perf_plugins_handler: Add support for full data snapshot

@@ -10,22 +10,24 @@ any architecture-dependent behaviour required by the framework.
 
 The structure of this directory is like so:
 
-    .
-    |-- <vendor>
-    |   |-- <architecture>
-    |   |   |-- arch.mk
-    |   |   |-- include
-    |   |   |   `-- arch_*.h
-    |   |   `-- src
-    |   |       |-- arch.ld.S
-    |   |       |-- arch.scatter.S
-    |   |       |-- arch_*.S
-    |   |       |-- arch_*.c
-    |   |-- include
-    |   |   `-- arch_*.h
-    |   |-- src
-    |   |   `-- arch_*.c
-    |   `-- vendor.mk
+```
+.
+|-- <vendor>
+|   |-- <architecture>
+|   |   |-- arch.mk
+|   |   |-- include
+|   |   |   `-- arch_*.h
+|   |   `-- src
+|   |       |-- arch.ld.S
+|   |       |-- arch.scatter.S
+|   |       |-- arch_*.S
+|   |       |-- arch_*.c
+|   |-- include
+|   |   `-- arch_*.h
+|   |-- src
+|   |   `-- arch_*.c
+|   `-- vendor.mk
+```
 
 ### Vendors and architectures
 
