@@ -1,6 +1,6 @@
 /*
  * Arm SCP/MCP Software
- * Copyright (c) 2015-2025, Arm Limited and Contributors. All rights reserved.
+ * Copyright (c) 2015-2026, Arm Limited and Contributors. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -1828,13 +1828,13 @@ static int scmi_clock_element_init(
 
     scmi_clock_ctx.agent_table[agent_idx]->agent_config = config;
 
-    uint8_t device_count =
+    uint16_t device_count =
         scmi_clock_ctx.agent_table[agent_idx]->agent_config->agent_device_count;
 
     scmi_clock_ctx.agent_table[agent_idx]->state_table =
         fwk_mm_calloc(device_count, sizeof(uint8_t));
 
-    for (uint8_t idx = 0; idx < device_count; idx++) {
+    for (uint16_t idx = 0; idx < device_count; idx++) {
         if (!scmi_clock_ctx.agent_table[agent_idx]
                  ->agent_config->device_table[idx]
                  .starts_enabled) {
