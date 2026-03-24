@@ -91,8 +91,15 @@ struct mod_scmi_clock_ctx {
 
 #ifdef BUILD_HAS_SCMI_NOTIFICATIONS
 
-    /* SCMI notification subscriber table */
-    fwk_id_t ***notification_table;
+    /*! Per-agent service channel: notification_agent_service[op][agent_id].
+     *  Holds the A2P service_id registered when the agent last subscribed.
+     *  Used to route notifications back to the correct channel. */
+    fwk_id_t **notification_agent_service;
+
+    /*! Per-resource subscriber bitmask: notification_subscriber_mask[op][phy_dev_idx].
+     *  Bit agent_id is set while agent_id has an active subscription for that clock.
+     *  Requires agent_count <= 32. */
+    uint32_t **notification_subscriber_mask;
 #endif
 };
 
@@ -417,28 +424,21 @@ static enum scmi_clock_notification_id get_scmi_notification_id(
 
 static void scmi_notification_init(void)
 {
-    unsigned int operation_count = SCMI_CLOCK_NOTIFICATION_COUNT;
-    unsigned int resource_count = scmi_clock_ctx.phy_device_count;
-    unsigned int subscriber_count = scmi_clock_ctx.agent_count;
+    /* uint32_t bitmask limits agent count to 32 */
+    fwk_assert(scmi_clock_ctx.agent_count <= 32);
 
-    /* Allocate the top-level operation array */
-    scmi_clock_ctx.notification_table =
-        fwk_mm_calloc(operation_count, sizeof(fwk_id_t **));
+    scmi_clock_ctx.notification_agent_service =
+        fwk_mm_calloc(SCMI_CLOCK_NOTIFICATION_COUNT, sizeof(fwk_id_t *));
+    scmi_clock_ctx.notification_subscriber_mask =
+        fwk_mm_calloc(SCMI_CLOCK_NOTIFICATION_COUNT, sizeof(uint32_t *));
 
-    for (unsigned int op = 0; op < operation_count; op++) {
-        /* Allocate the resource array for each operation */
-        scmi_clock_ctx.notification_table[op] =
-            fwk_mm_calloc(resource_count, sizeof(fwk_id_t *));
-
-        for (unsigned int res = 0; res < resource_count; res++) {
-            /* Allocate the subscriber array for each resource */
-            scmi_clock_ctx.notification_table[op][res] =
-                fwk_mm_calloc(subscriber_count, sizeof(fwk_id_t));
-
-            for (unsigned int sub = 0; sub < subscriber_count; sub++) {
-                scmi_clock_ctx.notification_table[op][res][sub] = FWK_ID_NONE;
-            }
-        }
+    for (unsigned int op = 0; op < SCMI_CLOCK_NOTIFICATION_COUNT; op++) {
+        /* calloc zeros fwk_id_t to FWK_ID_NONE (__FWK_ID_TYPE_NONE == 0) */
+        scmi_clock_ctx.notification_agent_service[op] =
+            fwk_mm_calloc(scmi_clock_ctx.agent_count, sizeof(fwk_id_t));
+        /* calloc zeros uint32_t to 0 = no subscribers */
+        scmi_clock_ctx.notification_subscriber_mask[op] =
+            fwk_mm_calloc(scmi_clock_ctx.phy_device_count, sizeof(uint32_t));
     }
 }
 
@@ -454,9 +454,15 @@ static int scmi_notification_update_subscriber(
         return FWK_E_DATA;
     }
 
-    scmi_clock_ctx
-        .notification_table[operation_idx][resource_idx][subscriber_idx] =
-        service_id;
+    if (service_id.value == FWK_ID_NONE.value) {
+        scmi_clock_ctx.notification_subscriber_mask[operation_idx][resource_idx] &=
+            ~(1u << subscriber_idx);
+    } else {
+        scmi_clock_ctx.notification_subscriber_mask[operation_idx][resource_idx] |=
+            (1u << subscriber_idx);
+        scmi_clock_ctx.notification_agent_service[operation_idx][subscriber_idx] =
+            service_id;
+    }
 
     return FWK_SUCCESS;
 }
@@ -469,18 +475,20 @@ static int scmi_notification_notify(
 {
     int status;
     unsigned int scmi_clock_idx;
+    uint32_t mask =
+        scmi_clock_ctx.notification_subscriber_mask[operation_idx][resource_idx];
 
     /* Skip subscriber_idx = 0 as it is the platform. */
     for (unsigned int subscriber_idx = 1;
          subscriber_idx < scmi_clock_ctx.agent_count;
          subscriber_idx++) {
-        fwk_id_t service_id =
-            scmi_clock_ctx.notification_table[operation_idx][resource_idx]
-                                             [subscriber_idx];
-
-        if (fwk_id_is_equal(service_id, FWK_ID_NONE)) {
+        if (!(mask & (1u << subscriber_idx))) {
             continue;
         }
+
+        fwk_id_t service_id =
+            scmi_clock_ctx.notification_agent_service[operation_idx]
+                                                     [subscriber_idx];
 
         status = find_agent_scmi_clock_idx(
             subscriber_idx, resource_idx, &scmi_clock_idx);

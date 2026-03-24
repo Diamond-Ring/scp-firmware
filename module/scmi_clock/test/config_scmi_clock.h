@@ -1,6 +1,6 @@
 /*
  * Arm SCP/MCP Software
- * Copyright (c) 2015-2025, Arm Limited and Contributors. All rights reserved.
+ * Copyright (c) 2015-2026, Arm Limited and Contributors. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -104,44 +104,26 @@ static struct clock_operations clock_ops_table[CLOCK_DEV_IDX_COUNT];
 // static fwk_id_t subscriber_table[SCMI_CLOCK_NOTIFICATION_COUNT][CLOCK_DEV_IDX_COUNT][FAKE_SCMI_AGENT_IDX_COUNT] =
 //     INIT_TABLE(SCMI_CLOCK_NOTIFICATION_COUNT, CLOCK_DEV_IDX_COUNT, FAKE_SCMI_AGENT_IDX_COUNT, FWK_ID_NONE);
 
-static fwk_id_t subscriber_table_default[FAKE_SCMI_AGENT_IDX_COUNT] = {
-    FWK_ID_NONE,
-    FWK_ID_NONE,
-    FWK_ID_NONE,
-    FWK_ID_NONE
+static fwk_id_t agent_service_default[SCMI_CLOCK_NOTIFICATION_COUNT]
+                                      [FAKE_SCMI_AGENT_IDX_COUNT] = {
+    { FWK_ID_NONE, FWK_ID_NONE, FWK_ID_NONE, FWK_ID_NONE },
+    { FWK_ID_NONE, FWK_ID_NONE, FWK_ID_NONE, FWK_ID_NONE },
 };
 
-static fwk_id_t *resource_table_default[CLOCK_DEV_IDX_COUNT] = {
-    [0] = subscriber_table_default,
-    [1] = subscriber_table_default,
-    [2] = subscriber_table_default,
-    [3] = subscriber_table_default,
+static uint32_t subscriber_mask_default[SCMI_CLOCK_NOTIFICATION_COUNT]
+                                        [CLOCK_DEV_IDX_COUNT] = {
+    { 0, 0, 0, 0 },
+    { 0, 0, 0, 0 },
 };
 
-static fwk_id_t **operation_table_default[SCMI_CLOCK_NOTIFICATION_COUNT] =
-{
-    [0] = resource_table_default,
-    [1] = resource_table_default,
+static fwk_id_t *agent_service_ptrs_default[SCMI_CLOCK_NOTIFICATION_COUNT] = {
+    [0] = agent_service_default[0],
+    [1] = agent_service_default[1],
 };
 
-static fwk_id_t subscriber_table[FAKE_SCMI_AGENT_IDX_COUNT] = {
-    FWK_ID_NONE,
-    FWK_ID_NONE,
-    FWK_ID_NONE,
-    FWK_ID_NONE
-};
-
-static fwk_id_t *resource_table[CLOCK_DEV_IDX_COUNT] = {
-    [0] = subscriber_table,
-    [1] = subscriber_table,
-    [2] = subscriber_table,
-    [3] = subscriber_table,
-};
-
-static fwk_id_t **operation_table[SCMI_CLOCK_NOTIFICATION_COUNT] =
-{
-    [0] = resource_table,
-    [1] = resource_table,
+static uint32_t *subscriber_mask_ptrs_default[SCMI_CLOCK_NOTIFICATION_COUNT] = {
+    [0] = subscriber_mask_default[0],
+    [1] = subscriber_mask_default[1],
 };
 #endif
 

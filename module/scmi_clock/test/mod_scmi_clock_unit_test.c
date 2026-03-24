@@ -1,6 +1,6 @@
 /*
  * Arm SCP/MCP Software
- * Copyright (c) 2022-2025, Arm Limited and Contributors. All rights reserved.
+ * Copyright (c) 2022-2026, Arm Limited and Contributors. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  */
@@ -153,7 +153,8 @@ void setUp(void)
     scmi_clock_ctx.dev_clock_ref_count_table = dev_clock_ref_count_table;
 
     #if defined(BUILD_HAS_SCMI_NOTIFICATIONS)
-    scmi_clock_ctx.notification_table = operation_table_default;
+    scmi_clock_ctx.notification_agent_service = agent_service_ptrs_default;
+    scmi_clock_ctx.notification_subscriber_mask = subscriber_mask_ptrs_default;
     #endif
 
     memcpy(
@@ -1436,9 +1437,10 @@ void test_mod_scmi_clock_process_notification_rate_changed(void)
      * resource = SCMI_CLOCK_OSPM0_IDX3/CLOCK_DEV_IDX_FAKE3
      * operation = Clock rate changed notification
      */
-    scmi_clock_ctx.notification_table[SCMI_CLOCK_RATE_CHANGED][CLOCK_DEV_IDX_FAKE3][FAKE_SCMI_AGENT_IDX_OSPM0] =
-                    FWK_ID_ELEMENT(FAKE_MODULE_IDX, FAKE_SCMI_AGENT_IDX_OSPM0);
-
+    subscriber_mask_default[SCMI_CLOCK_RATE_CHANGED][CLOCK_DEV_IDX_FAKE3] =
+        (1u << FAKE_SCMI_AGENT_IDX_OSPM0);
+    agent_service_default[SCMI_CLOCK_RATE_CHANGED][FAKE_SCMI_AGENT_IDX_OSPM0] =
+        FWK_ID_ELEMENT(FAKE_MODULE_IDX, FAKE_SCMI_AGENT_IDX_OSPM0);
 
     struct fwk_event notification_event, resp_event;
     struct mod_clock_notification_params *notification_params =
@@ -1454,9 +1456,6 @@ void test_mod_scmi_clock_process_notification_rate_changed(void)
         MOD_CLOCK_NOTIFICATION_IDX_RATE_CHANGED);
 
     fwk_id_get_element_idx_Stub(get_element_idx_callback);
-    fwk_id_is_equal_ExpectAnyArgsAndReturn(true);
-    fwk_id_is_equal_ExpectAnyArgsAndReturn(false);
-    fwk_id_is_equal_ExpectAnyArgsAndReturn(true);
 
     mod_scmi_from_protocol_api_notify_Stub(scmi_notify_rate_changed_callback);
 
@@ -1487,9 +1486,6 @@ void test_mod_scmi_clock_process_notification_rate_change_requested(void)
         MOD_CLOCK_NOTIFICATION_IDX_RATE_CHANGE_REQUESTED);
 
     fwk_id_get_element_idx_Stub(get_element_idx_callback);
-    fwk_id_is_equal_ExpectAnyArgsAndReturn(true);
-    fwk_id_is_equal_ExpectAnyArgsAndReturn(true);
-    fwk_id_is_equal_ExpectAnyArgsAndReturn(true);
 
     status = scmi_clock_process_notification(&notification_event, &resp_event);
 
@@ -1574,19 +1570,21 @@ void test_scmi_clock_init(void)
 
 #ifdef BUILD_HAS_SCMI_NOTIFICATIONS
     fwk_mm_calloc_ExpectAndReturn(SCMI_CLOCK_NOTIFICATION_COUNT,
-                                  sizeof(fwk_id_t **),
-                                  operation_table);
+                                  sizeof(fwk_id_t *),
+                                  agent_service_ptrs_default);
+
+    fwk_mm_calloc_ExpectAndReturn(SCMI_CLOCK_NOTIFICATION_COUNT,
+                                  sizeof(uint32_t *),
+                                  subscriber_mask_ptrs_default);
 
     for (unsigned int op_idx = 0; op_idx < SCMI_CLOCK_NOTIFICATION_COUNT; op_idx++) {
-        fwk_mm_calloc_ExpectAndReturn(scmi_clock_ctx.phy_device_count,
-                                      sizeof(fwk_id_t *),
-                                      resource_table);
+        fwk_mm_calloc_ExpectAndReturn(scmi_clock_ctx.agent_count,
+                                      sizeof(fwk_id_t),
+                                      agent_service_default[op_idx]);
 
-        for (unsigned int res_idx = 0; res_idx < scmi_clock_ctx.phy_device_count; res_idx++) {
-            fwk_mm_calloc_ExpectAndReturn(scmi_clock_ctx.agent_count,
-                                          sizeof(fwk_id_t),
-                                          subscriber_table);
-        }
+        fwk_mm_calloc_ExpectAndReturn(scmi_clock_ctx.phy_device_count,
+                                      sizeof(uint32_t),
+                                      subscriber_mask_default[op_idx]);
     }
 
 #endif
@@ -1599,13 +1597,15 @@ void test_scmi_clock_init(void)
 
 #ifdef BUILD_HAS_SCMI_NOTIFICATIONS
     for (unsigned int op_idx = 0; op_idx < SCMI_CLOCK_NOTIFICATION_COUNT; op_idx++) {
-        for (unsigned int res_idx = 0; res_idx < scmi_clock_ctx.phy_device_count; res_idx++) {
-            for (unsigned int sub_idx = 0; sub_idx < scmi_clock_ctx.agent_count; sub_idx++) {
-                fwk_id_t expected_subscriber_id = FWK_ID_NONE;
-                TEST_ASSERT_EQUAL(
-                    expected_subscriber_id.value,
-                    scmi_clock_ctx.notification_table[op_idx][res_idx][sub_idx].value);
-            }
+        for (unsigned int a = 0; a < scmi_clock_ctx.agent_count; a++) {
+            TEST_ASSERT_EQUAL(
+                FWK_ID_NONE.value,
+                scmi_clock_ctx.notification_agent_service[op_idx][a].value);
+        }
+        for (unsigned int r = 0; r < scmi_clock_ctx.phy_device_count; r++) {
+            TEST_ASSERT_EQUAL(
+                0,
+                scmi_clock_ctx.notification_subscriber_mask[op_idx][r]);
         }
     }
 #endif
