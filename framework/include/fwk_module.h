@@ -1,6 +1,6 @@
 /*
  * Arm SCP/MCP Software
- * Copyright (c) 2015-2025, Arm Limited and Contributors. All rights reserved.
+ * Copyright (c) 2015-2026, Arm Limited and Contributors. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -25,7 +25,12 @@
  */
 
 /*!
- * \defgroup GroupModule Modules
+ * \defgroup Modules Modules
+ */
+
+/*!
+ * \defgroup GroupModules Modules
+ * \ingroup Modules
  * \{
  */
 
@@ -81,10 +86,10 @@ struct fwk_module {
     /*! Number of events defined by the module */
     unsigned int event_count;
 
-    #ifdef BUILD_HAS_NOTIFICATION
+#ifdef BUILD_HAS_NOTIFICATION
     /*! Number of notifications defined by the module */
     unsigned int notification_count;
-    #endif
+#endif
 
     /*!
      * \brief Stream adapter.
@@ -119,8 +124,10 @@ struct fwk_module {
      * \retval ::FWK_E_NOMEM A memory allocation failed.
      * \return One of the other module-defined error codes.
      */
-    int (*init)(fwk_id_t module_id, unsigned int element_count,
-                const void *data);
+    int (*init)(
+        fwk_id_t module_id,
+        unsigned int element_count,
+        const void *data);
 
     /*!
      * \brief Pointer to the module element initialization function.
@@ -145,8 +152,10 @@ struct fwk_module {
      * \retval ::FWK_E_NOMEM A memory allocation failed.
      * \return One of the other module-defined error codes.
      */
-    int (*element_init)(fwk_id_t element_id, unsigned int sub_element_count,
-         const void *data);
+    int (*element_init)(
+        fwk_id_t element_id,
+        unsigned int sub_element_count,
+        const void *data);
 
     /*!
      * \brief Pointer to the module post-initialization function.
@@ -274,8 +283,11 @@ struct fwk_module {
      *      element.
      * \return One of the other module-defined error codes.
      */
-    int (*process_bind_request)(fwk_id_t source_id, fwk_id_t target_id,
-                                fwk_id_t api_id, const void **api);
+    int (*process_bind_request)(
+        fwk_id_t source_id,
+        fwk_id_t target_id,
+        fwk_id_t api_id,
+        const void **api);
 
     /*!
      * \brief Process an event.
@@ -299,8 +311,9 @@ struct fwk_module {
      * \retval ::FWK_SUCCESS The event was processed successfully.
      * \return One of the other module-defined error codes.
      */
-    int (*process_event)(const struct fwk_event *event,
-                         struct fwk_event *resp_event);
+    int (*process_event)(
+        const struct fwk_event *event,
+        struct fwk_event *resp_event);
 
     /*!
      * \brief Process a notification.
@@ -317,9 +330,9 @@ struct fwk_module {
      * \retval ::FWK_SUCCESS The notification was processed successfully.
      * \return One of the other module-defined error codes.
      */
-    int (*process_notification)(const struct fwk_event *event,
-                                struct fwk_event *resp_event);
-
+    int (*process_notification)(
+        const struct fwk_event *event,
+        struct fwk_event *resp_event);
 };
 
 /*!

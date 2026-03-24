@@ -25,7 +25,7 @@ The DVFS module implements the SCMI Performance domain management protocol
 `PERFORMANCE_LIMITS_GET`/`SET` and `PERFORMANCE_LEVEL_GET`/`SET` commands.
 
 The DVFS module uses a "fire and forget" mechanism for the `set_level`/
-'set_limits` operations. These operations will only report the status of
+`set_limits` operations. These operations will only report the status of
 the initial issuing/queueing of the operation, they do not report the status
 of the operation itself.
 
