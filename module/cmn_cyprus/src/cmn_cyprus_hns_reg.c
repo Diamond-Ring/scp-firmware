@@ -37,6 +37,7 @@
 #define HNS_UNIT_INFO_HNSAM_RCOMP_LSB_POS  30
 #define HNS_SAM_MEMREGION_SIZE_POS         12
 #define HNS_SAM_MEMREGION_BASE_POS         20
+#define HNS_SAM_MEMREGION_BASE_MASK        UINT64_C(0x000FFFFFFFF00000)
 #define HNS_SAM_MEMREGION_VALID            UINT64_C(0x8000000000000000)
 #define HNS_SAM_MEMREGION_SN_NODE_ID_MASK  (0x7FF)
 
@@ -243,24 +244,22 @@ void hns_configure_non_hashed_region_addr_range(
     /* Only 2 SAM_MEMREGION registers have been defined in the driver */
     fwk_assert(non_hashed_region_idx < 2);
 
+    /* Configure the region base address */
+    hns->SAM_MEMREGION[non_hashed_region_idx] &=
+        ~HNS_SAM_MEMREGION_BASE_MASK;
+    hns->SAM_MEMREGION[non_hashed_region_idx] |=
+        (base & HNS_SAM_MEMREGION_BASE_MASK);
+
     /* Configure non-hashed region based on address range comparison mode */
     if (hnsam_range_comp_en_mode) {
         /* Configure end address of the region */
         hns->SAM_MEMREGION_END_ADDR[non_hashed_region_idx] =
             ((base + size - 1));
-
-        /* Configure base address of the region */
-        hns->SAM_MEMREGION[non_hashed_region_idx] |=
-            ((base / hns_ctx.min_region_size) << HNS_SAM_MEMREGION_BASE_POS);
     } else {
         /* Configure region size */
         hns->SAM_MEMREGION[non_hashed_region_idx] |=
             (sam_encode_region_size(size, hns_ctx.min_region_size)
              << HNS_SAM_MEMREGION_SIZE_POS);
-
-        /* Configure region base */
-        hns->SAM_MEMREGION[non_hashed_region_idx] |=
-            ((base / hns_ctx.min_region_size) << HNS_SAM_MEMREGION_BASE_POS);
     }
 }
 
