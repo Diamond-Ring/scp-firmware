@@ -1,6 +1,6 @@
 /*
  * Arm SCP/MCP Software
- * Copyright (c) 2015-2025, Arm Limited and Contributors. All rights reserved.
+ * Copyright (c) 2015-2026, Arm Limited and Contributors. All rights reserved.
  *
  * SPDX-License-Identifier: BSD-3-Clause
  *
@@ -118,7 +118,7 @@ struct mod_scmi_clock_agent_config {
      * \brief The number of \c mod_scmi_clock_device structures in the table
      *      pointed to by \c device_table.
      */
-    uint8_t agent_device_count;
+    uint16_t agent_device_count;
 };
 
 /*!
