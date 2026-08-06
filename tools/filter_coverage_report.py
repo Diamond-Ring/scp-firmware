@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # Arm SCP/MCP Software
-# Copyright (c) 2024, Arm Limited and Contributors. All rights reserved.
+# Copyright (c) 2024-2026, Arm Limited and Contributors. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -27,10 +27,6 @@ regex_list = {
     'scp_v2_unit_test_coverage.info': [re.compile(r"contrib/cmock/"),
                                        re.compile(r"module/.*/test"),
                                        re.compile(r"unit_test/")],
-    'scp_v2_product_test_coverage.info': [re.compile(r"contrib/cmock/"),
-                                          re.compile(r"framework/"),
-                                          re.compile(r"product/.*/test"),
-                                          re.compile(r"unit_test/")],
 }
 
 STARTER = "SF:"

@@ -42,44 +42,12 @@ contributions.
 Arm platforms typically come under the maintainership of the project core
 maintainers. The platforms listed here represent the exceptions to this rule.
 
-#### Automotive RD platforms (automotive-rd)
-
-- [Diego Sueiro](https://gitlab.arm.com/Diego.Sueiro)
-- [Peter Hoyes](https://gitlab.arm.com/Peter.Hoyes)
-- [Ziad Elhanafy](https://gitlab.arm.com/Ziad.Elhanafy)
-- [Rahul Sigh](https://gitlab.arm.com/rahul-sin)
-- [Luca Fancellu](https://gitlab.arm.com/Luca.Fancellu)
-
 #### Morello (morello)
 
 - [Deepak Pandey](https://gitlab.arm.com/Deepak.Pandey)
 - [Chandni Cherukuri](https://gitlab.arm.com/chandnich)
 
-#### Neoverse RD platforms (rdv1, rdv1mc, rdn1e1, rdn2, rdv3)
-
-- [Thomas Abraham](https://gitlab.arm.com/thomas.abraham)
-- [Vijayenthiran Subramaniam](https://gitlab.arm.com/Vijayenthiran.Subramaniam)
-
 #### Total Compute (tc2, tc3, tc4)
 
 - [Jackson Cooper-Driver](https://gitlab.arm.com/Jackson.Cooper-Driver)
 - [Quoc Khanh Le](https://gitlab.arm.com/quockhanh-le-arm)
-
-### Socionext
-
-#### SynQuacer (synquacer)
-
-- [Masahisa Kojima](https://github.com/masahisak)
-
-### Renesas
-
-#### R-Car (rcar)
-
-- [Nicolas Royer](https://github.com/n-royer)
-
-### OPTEE
-
-#### OPTEE SCMI Server (optee)
-
-- [Vincent Guittot](https://gitlab.arm.com/vingu-linaro)
-- [Etienne Carriere](https://gitlab.arm.com/etienne-lms)

@@ -238,11 +238,8 @@ firmware, where:
 cmake --build /tmp/build    # will build the configured cmake
 ```
 
-In some case like running SCP-firmware with OP-TEE, the firmware is a
-static library that is then linked to a larger binary. Instead of
-providing all the static libraries that have been built by cmake and
-which can change with the configuration of your product, you can
-gather all of them in a single one.
+When firmware is built as a static library and linked into a larger binary,
+you can gather the static libraries produced by CMake into a single archive.
 
 > ```sh
 > cmake --build /tmp/build --target ${SCP_FIRMWARE_TARGET}-all
@@ -260,14 +257,14 @@ $ make -f Makefile.cmake PRODUCT=juno
 By default all the binaries will be located at `./build/<platform>` directory.
 e.g. in above case it will be under `./build/juno directory`.
 
-## Build and execute framework, module, and product unit tests
+## Build and execute framework and module unit tests
 See below to build and execute tests
 
 ```sh
 $ make -f Makefile.cmake test
 ```
 
-Alternatively, execute just framework, module, or product tests
+Alternatively, execute just framework or module tests
 
 ```sh
 $ make -f Makefile.cmake fwk_test
@@ -275,10 +272,6 @@ $ make -f Makefile.cmake fwk_test
 
 ```sh
 $ make -f Makefile.cmake mod_test
-```
-
-```sh
-$ make -f Makefile.cmake prod_test
 ```
 
 See unit_test/user_guide.md for more information on configuring
@@ -479,11 +472,11 @@ will be performed in different directories.
 
 ### Add PRODUCT_PATH parameter to the make command
 The `PRODUCT_PATH` parameter should be assigned the directory in which the
-product resides. For example, if `neoverse-rd/sgi575` is an external product
+product resides. For example, if `vendor/example` is an external product
 located in the directory: `~/foo/ExternalProducts`, then the command
 should be as follows:
 ```
-make -f Makefile.cmake PRODUCT_PATH=~/foo/ExternalProducts PRODUCT=neoverse-rd/sgi575 MODE=debug
+make -f Makefile.cmake PRODUCT_PATH=~/foo/ExternalProducts PRODUCT=vendor/example MODE=debug
 ```
 
 # Development Environments
@@ -582,7 +575,7 @@ $ ./tools/check_tabs.py
 The complete CI tests can be called in the following way:
 
   - Code quality checks (formatting, style, copyright, etc.)
-  - Unit tests (framework, modules, products)
+  - Unit tests (framework and modules)
   - Build tests for all products
 
 ```sh

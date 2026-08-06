@@ -1,6 +1,6 @@
 #
 # Arm SCP/MCP Software
-# Copyright (c) 2024, Arm Limited and Contributors. All rights reserved.
+# Copyright (c) 2024-2026, Arm Limited and Contributors. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -18,7 +18,6 @@ include:
   - local: .gitlab/templates/static-analysis.yml
   - local: .gitlab/templates/unit-test.yml
   - local: .gitlab/templates/build-test.yml
-  - local: .gitlab/templates/beetle-security-test.yml
   - local: .gitlab/templates/scmi-test.yml
   - local: .gitlab/templates/platform-test.yml
   - local: .gitlab/templates/merge-report.yml
@@ -52,15 +51,6 @@ build-products-all-products-all-log-levels:
   extends: .build-products-all-products-all-log-levels
   stage: build
   allow_failure: true
-
-build-optee:
-  extends: .build-optee
-  stage: build
-  allow_failure: true
-
-beetle-security-test:
-  extends: .beetle-security-test
-  stage: integration-test
 
 scmi-test:
   extends: .scmi-test

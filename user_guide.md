@@ -190,13 +190,11 @@ make -f Makefile.cmake PRODUCT=juno MODE=debug firmware-scp_ramfw
 The `all` target will be used if `[TARGET]` is omitted, which will build all the
 firmware defined by the product.
 
-Building example for all of the R-Car targets:
+For example, to build all firmware defined for Morello, use:
 
 ```sh
-make -f Makefile.cmake PRODUCT=rcar TOOLCHAIN=GNU
+make -f Makefile.cmake PRODUCT=morello
 ```
-__Note:__ Currently it is only possible to build the `rcar` target with version
-*9.2-2019.12* or earlier of the the GNU Arm Embedded Toolchain.
 
 The `help` target provides further information on the arguments that can be
 given:
@@ -239,75 +237,6 @@ which acts as a proxy for the necessary toolchain components.
 
 ```sh
 LLVM_SYSROOT_CC=arm-none-eabi-gcc
-```
-
-## Running the SCP firmware on SGI and Neoverse Reference Design platforms
-
-For an introduction to the System Guidance for Infrastructure (SGI) platforms,
-please refer to [System Guidance for Infrastructure (SGI)].
-
-[System Guidance for Infrastructure (SGI)]: https://community.arm.com/oss-platforms/w/docs/489/system-guidance-for-infrastructure-sgi
-
-For an introduction to the Neoverse Reference Design (RD) platforms, please
-refer to [Neoverse Reference Designs].
-
-[Neoverse Reference Designs]: https://developer.arm.com/tools-and-software/development-boards/neoverse-reference-design
-
-The instructions within this section use SGI-575 as an example platform, but
-they are relevant for all SGI and Neoverse Reference Design platforms.
-
-### Building the images
-
-The build system generates firmware images per the `product.mk` file associated
-with the product. For SGI and Neoverse Reference Design platforms, three
-firmware images are built:
-
-- `sgi575-bl1.bin`: SCP ROM firmware image - loads the SCP RAM firmware from NOR
-    flash into private SRAM and jumps to it
-- `sgi575-bl2.bin`: SCP RAM firmware image - manages the system runtime services
-- `sgi575-mcp-bl1.bin`: MCP ROM firmware image
-
-```sh
-cd ${SCP_PATH} && \
-    make -f Makefile.cmake PRODUCT=neoverse-rd/sgi575 MODE=debug
-
-export SCP_ROM_PATH=${SCP_PATH}/build/sgi575/GNU/debug/firmware-scp_romfw/bin/\
-sgi575-bl1.bin
-export SCP_RAM_PATH=${SCP_PATH}/build/sgi575/GNU/debug/firmware-scp_ramfw/bin/\
-sgi575-bl2.bin
-export MCP_ROM_PATH=${SCP_PATH}/build/sgi575/GNU/debug/firmware-mcp_romfw/bin/\
-sgi575-mcp-bl1.bin
-```
-
-__Note:__ If building with LLVM, make sure to pass the required environment
-variables to `make` as noted in [Building with LLVM](#building-with-llvm).
-
-### Creating the NOR flash image
-
-Unlike in the System Guidance for Mobile platforms, a secure-world application
-processor firmware is not required to load the SCP firmware. Instead, the SCP
-ROM firmware loads the SCP RAM firmware directly from NOR flash memory at a
-fixed address.
-
-To create a NOR flash image containing only the SCP RAM firmware, use:
-
-```sh
-export NOR_PATH=/tmp/nor.bin
-
-dd if=/dev/zero of=${NOR_PATH} bs=1024 count=62976 && \
-cat ${SCP_RAM_PATH} >> ${NOR_PATH}
-```
-
-### Booting the firmware
-
-To simulate the basic SCP boot flow on the SGI-575 FVP, use the following
-command line:
-
-```sh
-FVP_CSS_SGI-575 \
-    -C css.scp.ROMloader.fname=${SCP_ROM_PATH} \
-    -C css.mcp.ROMloader.fname=${MCP_ROM_PATH} \
-    -C board.flashloader0.fname=${NOR_PATH}
 ```
 
 ## Running the SCP firmware on the Juno Development Board

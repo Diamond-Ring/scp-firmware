@@ -300,8 +300,7 @@ Firmware.cmake:
 
     set(SCP_ARCHITECTURE "aarch64")
 
-The fvp-baser-aemv8r product can be used as a reference for implementing an
-AArch64 product.
+This setting enables the AArch64 architecture for a product.
 
 ## POSIX Architecture Support
 

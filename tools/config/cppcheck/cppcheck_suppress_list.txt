@@ -44,9 +44,6 @@ internalAstError:*framework/src/fwk_core.c:317
 *:*/cmock*/*
 
 // Cppcheck seems to get confused with macro substitution
-unknownMacro:*product/rcar/module/rcar_system/src/rcar_common.c:22
-unknownMacro:*product/rcar/module/rcar_system/src/rcar_iic_dvfs.c:172
-unknownMacro:*product/rcar/module/rcar_system/src/rcar_pwc.c:172
 unknownMacro:*product/morello/module/morello_system/src/mod_morello_system.c:302
 unknownEvaluationOrder:*framework/src/fwk_io.c:71
 unknownEvaluationOrder:*framework/src/fwk_io.c:72
@@ -57,6 +54,3 @@ unknownEvaluationOrder:*framework/src/fwk_log.c:57
 // Cppcheck is unable to fully parse newlib on AArch64 (when included explicitly with Clang)
 preprocessorErrorDirective:*machine/*
 preprocessorErrorDirective:*sys/*
-
-// Cppcheck is failing to interpret the FMU implementation API
-constParameter:*product/automotive-rd/module/fmu/src/*

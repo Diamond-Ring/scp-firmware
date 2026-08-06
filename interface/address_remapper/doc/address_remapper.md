@@ -1,6 +1,6 @@
 # Address Remapper Interface
 
-Copyright (c) 2024, Arm Limited. All rights reserved.
+Copyright (c) 2024-2026, Arm Limited. All rights reserved.
 
 ## Overview
 The Address remapper interface provides a standard API to be implemented by
@@ -17,7 +17,7 @@ To use the Address remapper interface,, add the include path of the
 interface file in  the respective module `CMakeLists.txt` file.
 ``` CMAKE
 target_include_directories(${SCP_MODULE_TARGET} PUBLIC
-      "${CMAKE_SOURCE_DIR}/product/neoverse-rd/interface/address_remapper/")
+      "${CMAKE_SOURCE_DIR}/interface/address_remapper/")
 ```
 Further, include `interface_address_remapper.h` file to use all address
 remapper interface definitions.

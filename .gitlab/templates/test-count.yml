@@ -1,6 +1,6 @@
 #
 # Arm SCP/MCP Software
-# Copyright (c) 2024-2025, Arm Limited and Contributors. All rights reserved.
+# Copyright (c) 2024-2026, Arm Limited and Contributors. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -12,7 +12,6 @@
     - /test_count_entrypoint.sh "
       -ft artifacts/fwk_test.log
       -ut artifacts/mod_test.log
-      -pt artifacts/prod_test.log
       -s artifacts/
       -r ./artifacts/test_count_report.html"
   artifacts:

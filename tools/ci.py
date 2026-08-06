@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 #
 # Arm SCP/MCP Software
-# Copyright (c) 2021-2025, Arm Limited and Contributors. All rights reserved.
+# Copyright (c) 2021-2026, Arm Limited and Contributors. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -53,7 +53,6 @@ STAGE_CHECKS = {
     "unit-testing": [
         (check_utest, (False, 'fwk')),
         (check_utest, (False, 'mod')),
-        (check_utest, (False, 'prod')),
     ],
 }
 

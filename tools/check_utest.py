@@ -1,15 +1,14 @@
 #!/usr/bin/env python3
 #
 # Arm SCP/MCP Software
-# Copyright (c) 2022-2024, Arm Limited and Contributors. All rights reserved.
+# Copyright (c) 2022-2026, Arm Limited and Contributors. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 
 """
 Build and check unit tests in SCP-firmware.
 This script runs 'CC=gcc make -f Makefile.cmake {suite}_test' and performs all
-unit tests in the selected suite. The supported suite are framework, module and
-product.
+unit tests in the selected suite. The supported suites are framework and module.
 """
 
 import argparse
@@ -47,7 +46,7 @@ def parse_args(argv, prog_name):
         description=f'Build and run unit tests in SCP-firmware')
 
     parser.add_argument('-s', '--suite', dest='suite', required=True,
-                        choices=['fwk', 'mod', 'prod'], action='store',
+                        choices=['fwk', 'mod'], action='store',
                         help=f'The supported unit test suite.')
 
     parser.add_argument('-c', '--coverage', dest='coverage',

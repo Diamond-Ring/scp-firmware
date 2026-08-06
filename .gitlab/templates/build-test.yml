@@ -1,6 +1,6 @@
 #
 # Arm SCP/MCP Software
-# Copyright (c) 2024-2025, Arm Limited and Contributors. All rights reserved.
+# Copyright (c) 2024-2026, Arm Limited and Contributors. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -37,31 +37,13 @@
   parallel:
     matrix:
       - BUILD_PRODUCT:
-          [host, juno, morello, n1sdp, rcar, rdv3, rdv1, rdv1mc, rdn1e1, rdn2,
-           sgi575, sgm775, sgm776, synquacer, rd1ae, fvp-baser-aemv8r, tc3, tc4,
-           rdaspen]
+          [juno, morello, tc3, tc4]
 
 .build-products-all-products-all-log-levels:
   extends: .build-products
   parallel:
     matrix:
       - BUILD_PRODUCT:
-          [host, juno, morello, n1sdp, rcar, rdv3, rdv1, rdv1mc, rdn1e1, rdn2,
-           sgi575, sgm775, sgm776, synquacer, rd1ae, fvp-baser-aemv8r, tc3, tc4,
-           rdaspen]
+          [juno, morello, tc3, tc4]
         BUILD_PRODUCTS_LOG_LEVEL:
           [DEBUG, INFO, WARN, ERROR, CRIT, DISABLED]
-
-.build-optee:
-  image: ${CONTAINER_REGISTRY_PATH}/optee-build-arm64:${DOCKER_IMAGE_TAG}
-  variables:
-    GIT_SUBMODULE_STRATEGY: recursive
-    GIT_DEPTH: 1
-  script:
-    - |
-      make -C /opt/optee-os/ \
-      PLATFORM=vexpress-qemu_armv8a \
-      O=/out \
-      CROSS_COMPILE=arm-none-linux-gnueabihf- \
-      CFG_SCMI_SCPFW=y \
-      CFG_SCP_FIRMWARE=$(pwd)

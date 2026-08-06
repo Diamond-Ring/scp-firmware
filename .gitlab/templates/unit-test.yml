@@ -1,6 +1,6 @@
 #
 # Arm SCP/MCP Software
-# Copyright (c) 2024-2025, Arm Limited and Contributors. All rights reserved.
+# Copyright (c) 2024-2026, Arm Limited and Contributors. All rights reserved.
 #
 # SPDX-License-Identifier: BSD-3-Clause
 #
@@ -15,7 +15,6 @@
       - SCP_UT_SUITE:
         - fwk
         - mod
-        - prod
   before_script:
     - mkdir -p artifacts/coverage_reports
   script:
